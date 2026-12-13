@@ -32,3 +32,24 @@ def client(db_engine):
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+def _token(client, email, name):
+    client.post("/api/auth/register", json={"name": name, "email": email, "password": "secret123"})
+    res = client.post("/api/auth/login", json={"email": email, "password": "secret123"})
+    return res.json()["access_token"]
+
+
+@pytest.fixture()
+def user_headers(client):
+    return {"Authorization": f"Bearer {_token(client, 'user@example.com', 'User One')}"}
+
+
+@pytest.fixture()
+def other_user_headers(client):
+    return {"Authorization": f"Bearer {_token(client, 'user2@example.com', 'User Two')}"}
+
+
+@pytest.fixture()
+def admin_headers(client):
+    return {"Authorization": f"Bearer {_token(client, 'admin@tickets.dev', 'Admin')}"}
