@@ -1,7 +1,5 @@
 """Event management, listing and search."""
-from datetime import datetime, timedelta
-
-from tests.factories import event_payload, future
+from tests.factories import event_payload, future, past
 
 
 def create(client, headers, **overrides):
@@ -61,8 +59,7 @@ def test_create_rejects_invalid_fields(client, admin_headers):
 def test_list_returns_only_upcoming_events_sorted_by_date(client, admin_headers, user_headers):
     create(client, admin_headers, code="LATER", starts_at=future(days=20))
     create(client, admin_headers, code="SOON", starts_at=future(days=2))
-    past = (datetime.utcnow() - timedelta(days=1)).isoformat()
-    create(client, admin_headers, code="PAST", starts_at=past)
+    create(client, admin_headers, code="PAST", starts_at=past())
 
     res = client.get("/api/events", headers=user_headers)
     assert res.status_code == 200

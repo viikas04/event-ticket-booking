@@ -1,5 +1,8 @@
 """Pydantic request/response schemas."""
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from datetime import datetime, timezone
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class UserCreate(BaseModel):
@@ -29,10 +32,6 @@ class TokenOut(BaseModel):
 
 
 # ---- events --------------------------------------------------------------
-from datetime import datetime, timezone  # noqa: E402
-from typing import Literal  # noqa: E402
-
-from pydantic import field_validator  # noqa: E402
 
 Category = Literal["concert", "conference", "sports", "theatre", "comedy", "other"]
 
@@ -53,8 +52,15 @@ class EventBase(BaseModel):
     price: float = Field(ge=0)
     seats_available: int = Field(ge=0)
 
-    _normalise_code = field_validator("code")(lambda v: v.strip().upper())
-    _utc = field_validator("starts_at")(to_naive_utc)
+    @field_validator("code")
+    @classmethod
+    def _normalise_code(cls, v: str) -> str:
+        return v.strip().upper()
+
+    @field_validator("starts_at")
+    @classmethod
+    def _utc(cls, v: datetime) -> datetime:
+        return to_naive_utc(v)
 
 
 class EventCreate(EventBase):

@@ -1,4 +1,7 @@
 """Shared fixtures: every test gets a fresh, file-backed SQLite database."""
+import os
+
+os.environ.setdefault("BCRYPT_ROUNDS", "4")  # fast hashing in tests
 import pytest
 from fastapi.testclient import TestClient
 
