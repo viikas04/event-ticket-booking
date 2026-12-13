@@ -23,7 +23,7 @@ export default function EventCard({ event, onBook, adminActions }) {
         <div className="sm:text-center">
           <p className="font-display text-2xl font-bold">{formatPrice(event.price)}</p>
           <p className={`text-xs font-medium ${event.seats_available === 0 ? 'text-red-600' : fewLeft ? 'text-amber-600' : 'text-stone-500'}`}>
-            {event.seats_available === 0 ? 'No seats left' : `${event.seats_available} seats left`}
+            {event.seats_available === 0 ? 'No seats left' : `${event.seats_available} seat${event.seats_available === 1 ? '' : 's'} left`}
           </p>
         </div>
         {onBook && (
