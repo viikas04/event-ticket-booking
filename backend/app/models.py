@@ -32,3 +32,19 @@ class Event(Base):
     starts_at: Mapped[datetime] = mapped_column(DateTime, index=True)  # stored as naive UTC
     price: Mapped[float] = mapped_column(Float)
     seats_available: Mapped[int] = mapped_column(Integer)
+
+    bookings: Mapped[list["Booking"]] = relationship(back_populates="event", cascade="all, delete-orphan")
+
+
+class Booking(Base):
+    __tablename__ = "bookings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"), index=True)
+    tickets: Mapped[int] = mapped_column(Integer)
+    total_price: Mapped[float] = mapped_column(Float)  # frozen at booking time
+    booked_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    status: Mapped[str] = mapped_column(String(20), default="confirmed")  # confirmed | cancelled
+
+    event: Mapped[Event] = relationship(back_populates="bookings")

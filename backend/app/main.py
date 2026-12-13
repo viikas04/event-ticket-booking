@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import CORS_ORIGINS
 from app.database import Base, engine
-from app.routers import auth, events
+from app.routers import auth, bookings, events
 from app.services.errors import DomainError
 
 
@@ -28,6 +28,7 @@ def create_app() -> FastAPI:
 
     app.include_router(auth.router)
     app.include_router(events.router)
+    app.include_router(bookings.router)
 
     @app.exception_handler(DomainError)
     async def domain_error_handler(_request: Request, exc: DomainError):

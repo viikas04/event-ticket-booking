@@ -96,3 +96,30 @@ class EventOut(EventBase):
 
 class AddSeats(BaseModel):
     seats: int = Field(gt=0)
+
+
+# ---- bookings ------------------------------------------------------------
+class BookingCreate(BaseModel):
+    tickets: int = Field(ge=1, description="Whole number of tickets, at least 1")
+
+
+class EventSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+    venue: str
+    category: str
+    starts_at: datetime
+
+
+class BookingOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    tickets: int
+    total_price: float
+    booked_at: datetime
+    status: Literal["confirmed", "cancelled"]
+    event: EventSummary
