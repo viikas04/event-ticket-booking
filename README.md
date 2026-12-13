@@ -5,6 +5,8 @@ A full-stack event ticket booking app, built for the Incubyte TDD kata. Users si
 - **Backend:** Python, FastAPI, SQLAlchemy 2, SQLite (file-backed), JWT auth, bcrypt, pytest
 - **Frontend:** React 19, Vite, Tailwind CSS v4, React Router, Vitest and Testing Library
 - **Tests:** 53 backend tests (98% coverage) and 14 frontend tests. See [`docs/test-report.md`](docs/test-report.md).
+- **Live demo:** https://event-ticket-booking-three-orpin.vercel.app
+  (log in as `user@tickets.dev` / `user1234`, or as admin with `admin@tickets.dev` / `admin123`; the free backend may take up to a minute to wake up, and demo data resets when it restarts)
 
 ![Events dashboard](docs/screenshots/02-events-dashboard.png)
 
@@ -108,6 +110,13 @@ Each backend test gets its own SQLite database file, so tests never share state.
 
 ---
 
+## Deployment
+
+- **Backend:** Render free web service. Root directory `backend`, start command `python seed.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT`, with `JWT_SECRET` and `PYTHON_VERSION` set as environment variables.
+- **Frontend:** Vercel. Root directory `frontend`, Vite preset. `frontend/vercel.json` forwards `/api/*` to the Render backend and sends every other route to `index.html` so the SPA's routes work on refresh.
+
+---
+
 ## Project structure
 
 ```
@@ -130,6 +139,7 @@ frontend/
     context/             AuthContext, ToastContext
     components/          EventCard, BookModal, EventForm, Navbar, ui.jsx
     pages/               AuthPage, EventsPage, BookingsPage, AdminPage
+  vercel.json            production rewrites (API proxy + SPA fallback)
 docs/                    screenshots and test report
 prompts/                 AI chat history (see "My AI Usage")
 ```
@@ -172,10 +182,11 @@ The commit history follows Red → Green → Refactor: each feature starts with 
 
 ### How I used it
 - **Planning:** I shared the kata PDF with Claude and chose the stack with it. I picked FastAPI + SQLite + React/Tailwind because FastAPI is the stack I know best and SQLite meets the "real database, not in-memory" rule with no setup.
-- **Test-first workflow:** for each feature (auth → events → bookings), Claude first wrote the failing tests from the kata's business rules. I committed them as the red step. Claude then wrote the implementation, the tests went green, and that was committed separately. Refactors, such as faster bcrypt in tests and cleaner validators, were their own commits.
+- **Test-first workflow:** for each feature (auth → events → bookings), Claude first wrote the failing tests from the kata's business rules, and these were committed as the red step. Claude then wrote the implementation, the tests went green, and that was committed separately. Refactors, such as faster bcrypt in tests and cleaner validators, were their own commits.
 - **Code generation:** Claude generated most of the backend code (models, schemas, services, routers), the React pages and components, the demo seed script, and this README.
+- **Deployment:** Claude walked me through deploying the backend to Render and the frontend to Vercel, with a `vercel.json` rewrite that forwards `/api` requests to the backend.
 - **Verification:** the full test suites were run after every step. The running app was checked end to end in a headless browser (register/login, search, booking, cancelling, admin create with a duplicate code, add seats), and those runs produced the screenshots above.
 - **Transparency:** every commit where AI was used has a `Co-authored-by: Claude <claude@users.noreply.github.com>` trailer. The full chat history is in [`prompts/`](prompts/).
 
 ### Reflection
-Working with Claude changed how I approached this kata. Instead of starting with code, I started with the business rules, turning each one into a failing test before anything was implemented. That made the AI's output easier to trust: generated code had to pass tests written from the spec, not the other way round. AI saved me the most time on boilerplate like models, schemas and UI components, which let me focus on decisions such as where rules are enforced, how to store times in UTC, and how to prevent overselling seats. The trade-off was responsibility: I had to read every file and question the design so that I understand and own it. Next time, I'd write more of the tests myself before involving AI.
+Working with Claude changed how I approached this TDD kata. Instead of starting with code, I started with the business rules, turning each one into a failing test before anything was implemented. That made the AI's output easier to trust: generated code had to pass tests written from the spec, not the other way round. AI saved me the most time on boilerplate like models, schemas and UI components, which let me focus on decisions such as where rules are enforced, how to store times in UTC, and how to prevent overselling seats. The trade-off was responsibility: I had to read every file and question the design so that I understand and own it. Next time, I'd write more of the tests myself before involving AI.
