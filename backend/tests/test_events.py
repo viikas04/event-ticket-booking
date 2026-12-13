@@ -171,3 +171,17 @@ def test_non_admin_cannot_add_seats(client, admin_headers, user_headers):
     event_id = create(client, admin_headers).json()["id"]
     res = client.post(f"/api/events/{event_id}/add-seats", json={"seats": 5}, headers=user_headers)
     assert res.status_code == 403
+
+
+def test_timezone_aware_start_time_is_stored_in_utc(client, admin_headers):
+    res = create(client, admin_headers, starts_at="2030-01-15T19:30:00+05:30")
+    assert res.json()["starts_at"].startswith("2030-01-15T14:00:00")
+
+
+def test_expired_token_is_rejected(client):
+    import jwt
+    from datetime import datetime, timedelta, timezone
+    from app.config import JWT_ALGORITHM, JWT_SECRET
+
+    token = jwt.encode({"sub": "1", "exp": datetime.now(timezone.utc) - timedelta(minutes=1)}, JWT_SECRET, algorithm=JWT_ALGORITHM)
+    assert client.get("/api/events", headers={"Authorization": f"Bearer {token}"}).status_code == 401
