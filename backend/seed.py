@@ -17,11 +17,11 @@ DEMO_USERS = [
 
 now = datetime.now(timezone.utc).replace(tzinfo=None, minute=0, second=0, microsecond=0)
 DEMO_EVENTS = [
-    ("SUNBURN-26", "Sunburn Arena ft. Martin Garrix", "Jio World Garden, Mumbai", "concert", 6, 3499, 250),
-    ("PYCON-IN", "PyCon India 2027", "NIMHANS Convention Centre, Bengaluru", "conference", 12, 1800, 400),
-    ("IPL-OPEN", "IPL Season Opener", "M. Chinnaswamy Stadium, Bengaluru", "sports", 20, 2500, 1200),
+    ("NEON-NIGHTS", "Neon Nights Electronic Festival", "Jio World Garden, Mumbai", "concert", 6, 3499, 250),
+    ("PYDEV-27", "Python Developers Conference 2027", "NIMHANS Convention Centre, Bengaluru", "conference", 12, 1800, 400),
+    ("T20-OPENER", "T20 League Season Opener", "M. Chinnaswamy Stadium, Bengaluru", "sports", 20, 2500, 1200),
     ("HAMLET-BLR", "Hamlet — A Modern Retelling", "Ranga Shankara, Bengaluru", "theatre", 9, 600, 3),
-    ("ZAKIR-STANDUP", "Stand-up Night with Zakir Khan", "Kalamandira, Mysuru", "comedy", 15, 999, 0),
+    ("LAUGH-RIOT", "Laugh Riot Stand-up Night", "Kalamandira, Mysuru", "comedy", 15, 999, 0),
     ("REACT-SUMMIT", "React India Summit", "Goa Marriott Resort", "conference", 30, 4500, 150),
 ]
 
